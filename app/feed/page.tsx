@@ -14,6 +14,7 @@ export default function FeedPage() {
   const [activeCategory, setActiveCategory] = useState("전체");
   const [search, setSearch] = useState("");
   const [prompts, setPrompts] = useState<Prompt[]>([]);
+  const [likedIds, setLikedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     const init = async () => {
@@ -25,12 +26,43 @@ export default function FeedPage() {
         .from("alt_prompts")
         .select("*")
         .order("created_at", { ascending: false });
-
       setPrompts(data && !error && data.length > 0 ? data : SAMPLE_PROMPTS);
+
+      const { data: likesData } = await supabase
+        .from("alt_likes")
+        .select("prompt_id")
+        .eq("user_id", user.id);
+      setLikedIds(new Set(likesData?.map((l: any) => l.prompt_id) || []));
+
       setLoading(false);
     };
     init();
   }, [router]);
+
+  const toggleLike = async (e: React.MouseEvent, prompt: Prompt) => {
+    e.preventDefault();
+    if (!user) return;
+
+    const isLiked = likedIds.has(prompt.id);
+    const newCount = prompt.likes_count + (isLiked ? -1 : 1);
+
+    setLikedIds((prev) => {
+      const next = new Set(prev);
+      if (isLiked) next.delete(prompt.id);
+      else next.add(prompt.id);
+      return next;
+    });
+    setPrompts((prev) =>
+      prev.map((p) => (p.id === prompt.id ? { ...p, likes_count: newCount } : p))
+    );
+
+    if (isLiked) {
+      await supabase.from("alt_likes").delete().eq("prompt_id", prompt.id).eq("user_id", user.id);
+    } else {
+      await supabase.from("alt_likes").insert({ prompt_id: prompt.id, user_id: user.id });
+    }
+    await supabase.from("alt_prompts").update({ likes_count: newCount }).eq("id", prompt.id);
+  };
 
   const filtered = prompts.filter((p) => {
     const matchCat = activeCategory === "전체" || p.category === activeCategory;
@@ -133,7 +165,16 @@ export default function FeedPage() {
                 </p>
                 <div className="flex items-center justify-between pt-4 border-t border-slate-700">
                   <span className="text-slate-500 text-xs">{prompt.author_nickname}</span>
-                  <span className="text-slate-500 text-xs">♥ {prompt.likes_count}</span>
+                  <button
+                    onClick={(e) => toggleLike(e, prompt)}
+                    className={`flex items-center gap-1 text-sm transition-colors ${
+                      likedIds.has(prompt.id)
+                        ? "text-pink-400"
+                        : "text-slate-500 hover:text-pink-400"
+                    }`}
+                  >
+                    {likedIds.has(prompt.id) ? "♥" : "♡"} {prompt.likes_count}
+                  </button>
                 </div>
               </Link>
             ))}
