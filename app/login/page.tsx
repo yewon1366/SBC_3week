@@ -20,7 +20,7 @@ function LeftPanel() {
           AI는 이제 모든 업무의 보조키입니다.
         </p>
         <div className="space-y-4">
-          {["검증된 프롬프트 템플릿 모음", "카테고리별 프롬프트 탐색", "커뮤니티 평가 및 리뷰 시스템"].map((f) => (
+          {["자유로운 질문과 답변", "카테고리별 정보 탐색", "커뮤니티 평가 및 리뷰 시스템"].map((f) => (
             <div key={f} className="flex items-center gap-3">
               <span className="text-purple-400 font-bold">✓</span>
               <span className="text-slate-300">{f}</span>
@@ -28,7 +28,7 @@ function LeftPanel() {
           ))}
         </div>
       </div>
-      <p className="text-slate-600 text-sm">© 2025 Alt. AI 프롬프트 공유 플랫폼</p>
+      <p className="text-slate-600 text-sm">© 2025 Alt. AI 소통 플랫폼</p>
     </div>
   );
 }

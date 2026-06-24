@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Alt — AI 프롬프트 공유 플랫폼",
-  description: "키보드의 Alt 키처럼, AI는 이제 모든 업무의 보조키입니다.",
+  title: "Alt — AI 소통 플랫폼",
+  description: "질문하고, 답하고, 좋은 정보를 함께 나눠요.",
 };
 
 export default function RootLayout({

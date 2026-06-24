@@ -65,8 +65,8 @@ export default function WritePage() {
 
       <main className="max-w-3xl mx-auto px-6 py-10">
         <div className="mb-8">
-          <h1 className="text-white text-2xl font-bold mb-1">프롬프트 작성</h1>
-          <p className="text-slate-400 text-sm">나만의 AI 프롬프트를 커뮤니티와 공유해보세요</p>
+          <h1 className="text-white text-2xl font-bold mb-1">게시물 작성</h1>
+          <p className="text-slate-400 text-sm">질문, 정보 공유, 프롬프트 등 자유롭게 올려보세요</p>
         </div>
 
         {error && (
@@ -80,7 +80,7 @@ export default function WritePage() {
             <label className="block text-sm font-medium text-slate-300 mb-1.5">제목 *</label>
             <input
               type="text"
-              placeholder="프롬프트 제목을 입력하세요"
+              placeholder="제목을 입력하세요"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
@@ -110,7 +110,7 @@ export default function WritePage() {
             <label className="block text-sm font-medium text-slate-300 mb-1.5">한 줄 소개 *</label>
             <input
               type="text"
-              placeholder="이 프롬프트가 어떤 역할을 하는지 짧게 설명해주세요"
+              placeholder="게시물을 한 줄로 소개해주세요"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
@@ -118,9 +118,9 @@ export default function WritePage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">프롬프트 내용 *</label>
+            <label className="block text-sm font-medium text-slate-300 mb-1.5">본문 *</label>
             <textarea
-              placeholder="AI에게 전달할 프롬프트 내용을 입력하세요. [대괄호]로 사용자가 채울 부분을 표시하면 좋아요."
+              placeholder="자유롭게 작성해주세요. 질문, 정보 공유, 프롬프트 모두 환영해요."
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={10}
@@ -133,7 +133,7 @@ export default function WritePage() {
             disabled={loading}
             className="w-full bg-purple-600 text-white py-3.5 rounded-xl font-semibold hover:bg-purple-700 transition-colors disabled:opacity-50 text-sm"
           >
-            {loading ? "저장 중..." : "프롬프트 공유하기"}
+            {loading ? "저장 중..." : "게시물 올리기"}
           </button>
         </div>
       </main>

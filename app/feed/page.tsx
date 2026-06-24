@@ -62,7 +62,7 @@ export default function FeedPage() {
               href="/write"
               className="bg-purple-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors"
             >
-              + 프롬프트 작성
+              + 게시물 작성
             </Link>
             <span className="text-slate-400 text-sm hidden sm:block">
               {user?.user_metadata?.nickname || user?.email}
@@ -79,14 +79,14 @@ export default function FeedPage() {
 
       <main className="max-w-6xl mx-auto px-6 py-10">
         <div className="mb-8">
-          <h1 className="text-white text-3xl font-bold mb-2">프롬프트 피드</h1>
-          <p className="text-slate-400 text-sm">커뮤니티가 검증한 최고의 AI 프롬프트를 발견하세요</p>
+          <h1 className="text-white text-3xl font-bold mb-2">피드</h1>
+          <p className="text-slate-400 text-sm">질문하고, 답하고, 좋은 정보를 함께 나눠요</p>
         </div>
 
         <div className="mb-5">
           <input
             type="text"
-            placeholder="프롬프트 검색..."
+            placeholder="게시물 검색..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
@@ -112,7 +112,7 @@ export default function FeedPage() {
         {filtered.length === 0 ? (
           <div className="text-center py-24">
             <div className="text-purple-400 text-4xl mb-4">✦</div>
-            <p className="text-slate-400">해당하는 프롬프트가 없어요</p>
+            <p className="text-slate-400">해당하는 게시물이 없어요</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

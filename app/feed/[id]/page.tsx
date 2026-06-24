@@ -56,7 +56,7 @@ export default function PromptDetailPage() {
     return (
       <div className="min-h-screen bg-slate-950 flex items-center justify-center">
         <div className="text-center">
-          <p className="text-slate-400 mb-4">프롬프트를 찾을 수 없어요.</p>
+          <p className="text-slate-400 mb-4">게시물을 찾을 수 없어요.</p>
           <Link href="/feed" className="text-purple-400 hover:underline text-sm">← 피드로 돌아가기</Link>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function PromptDetailPage() {
 
         <div className="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
           <div className="flex items-center justify-between px-5 py-3 border-b border-slate-700">
-            <span className="text-slate-400 text-xs font-medium">프롬프트</span>
+            <span className="text-slate-400 text-xs font-medium">본문</span>
             <button
               onClick={handleCopy}
               className={`text-xs font-medium px-3 py-1.5 rounded-lg transition-colors ${
