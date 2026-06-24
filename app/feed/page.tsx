@@ -28,12 +28,16 @@ export default function FeedPage() {
         .order("created_at", { ascending: false });
       const basePrompts = data && !error && data.length > 0 ? data : SAMPLE_PROMPTS;
 
-      const { data: allLikes } = await supabase.from("alt_likes").select("prompt_id");
+      const { data: allLikes, error: likesError } = await supabase.from("alt_likes").select("prompt_id");
       const countMap: Record<number, number> = {};
       allLikes?.forEach((l: any) => {
         countMap[l.prompt_id] = (countMap[l.prompt_id] || 0) + 1;
       });
-      setPrompts(basePrompts.map((p) => ({ ...p, likes_count: countMap[p.id] ?? p.likes_count })));
+      // alt_likes 테이블이 존재하면 항상 거기서 센 값 사용 (DB의 오염된 값 무시)
+      setPrompts(basePrompts.map((p) => ({
+        ...p,
+        likes_count: !likesError ? (countMap[p.id] ?? 0) : p.likes_count,
+      })));
 
       const { data: likesData } = await supabase
         .from("alt_likes")
