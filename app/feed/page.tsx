@@ -1,76 +1,11 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { supabase } from "../../lib/supabase";
+import { SAMPLE_PROMPTS, type Prompt } from "../../lib/sample-prompts";
 
 const CATEGORIES = ["전체", "업무/직장", "글쓰기", "개발", "마케팅", "창작", "학습"];
-
-type Prompt = {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  author_nickname: string;
-  likes_count: number;
-  created_at: string;
-};
-
-const SAMPLE_PROMPTS: Prompt[] = [
-  {
-    id: 1,
-    title: "비즈니스 이메일 작성 도우미",
-    description: "상황에 맞는 전문적인 비즈니스 이메일을 빠르게 작성해드립니다. 제목, 본문, 마무리 인사까지 완성도 높게 생성해요.",
-    category: "업무/직장",
-    author_nickname: "prompto",
-    likes_count: 142,
-    created_at: "2025-06-20",
-  },
-  {
-    id: 2,
-    title: "코드 리뷰어",
-    description: "작성한 코드의 버그, 성능 문제, 가독성을 체계적으로 분석하고 개선 방안을 제안해줍니다.",
-    category: "개발",
-    author_nickname: "devmaster",
-    likes_count: 98,
-    created_at: "2025-06-19",
-  },
-  {
-    id: 3,
-    title: "블로그 포스트 구조 설계",
-    description: "주제를 입력하면 SEO 친화적인 블로그 구조와 소제목, 핵심 내용을 자동으로 설계해줍니다.",
-    category: "글쓰기",
-    author_nickname: "writer_k",
-    likes_count: 76,
-    created_at: "2025-06-18",
-  },
-  {
-    id: 4,
-    title: "마케팅 카피라이팅",
-    description: "제품이나 서비스의 특징을 입력하면 클릭율을 높이는 광고 카피와 CTA 문구를 생성해줍니다.",
-    category: "마케팅",
-    author_nickname: "mktpro",
-    likes_count: 115,
-    created_at: "2025-06-17",
-  },
-  {
-    id: 5,
-    title: "단편 소설 시작 도우미",
-    description: "장르와 주인공 설정을 넣으면 독자를 끌어당기는 첫 문단을 여러 버전으로 생성해줍니다.",
-    category: "창작",
-    author_nickname: "novelist_j",
-    likes_count: 63,
-    created_at: "2025-06-16",
-  },
-  {
-    id: 6,
-    title: "개념 쉽게 설명하기",
-    description: "어려운 개념을 초등학생도 이해할 수 있도록 비유와 예시를 활용해 쉽게 풀어설명해줍니다.",
-    category: "학습",
-    author_nickname: "teacherbot",
-    likes_count: 89,
-    created_at: "2025-06-15",
-  },
-];
 
 export default function FeedPage() {
   const router = useRouter();
@@ -83,10 +18,7 @@ export default function FeedPage() {
   useEffect(() => {
     const init = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        router.push("/login");
-        return;
-      }
+      if (!user) { router.push("/login"); return; }
       setUser(user);
 
       const { data, error } = await supabase
@@ -102,8 +34,7 @@ export default function FeedPage() {
 
   const filtered = prompts.filter((p) => {
     const matchCat = activeCategory === "전체" || p.category === activeCategory;
-    const matchSearch =
-      p.title.includes(search) || p.description.includes(search);
+    const matchSearch = p.title.includes(search) || p.description.includes(search);
     return matchCat && matchSearch;
   });
 
@@ -126,15 +57,18 @@ export default function FeedPage() {
             <span className="text-purple-400 text-lg">✦</span>
             <span className="text-white font-bold text-xl">Alt</span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/write"
+              className="bg-purple-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors"
+            >
+              + 프롬프트 작성
+            </Link>
             <span className="text-slate-400 text-sm hidden sm:block">
               {user?.user_metadata?.nickname || user?.email}
             </span>
             <button
-              onClick={async () => {
-                await supabase.auth.signOut();
-                router.push("/login");
-              }}
+              onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }}
               className="text-slate-400 hover:text-white text-sm transition-colors"
             >
               로그아웃
@@ -183,9 +117,10 @@ export default function FeedPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filtered.map((prompt) => (
-              <div
+              <Link
                 key={prompt.id}
-                className="bg-slate-800 rounded-2xl p-6 border border-slate-700 hover:border-purple-500/50 transition-all hover:bg-slate-800/80 cursor-pointer"
+                href={`/feed/${prompt.id}`}
+                className="bg-slate-800 rounded-2xl p-6 border border-slate-700 hover:border-purple-500/50 transition-all hover:bg-slate-800/80 block"
               >
                 <span className="inline-block bg-purple-500/20 text-purple-400 text-xs font-medium px-3 py-1 rounded-full mb-4">
                   {prompt.category}
@@ -198,11 +133,9 @@ export default function FeedPage() {
                 </p>
                 <div className="flex items-center justify-between pt-4 border-t border-slate-700">
                   <span className="text-slate-500 text-xs">{prompt.author_nickname}</span>
-                  <span className="text-slate-500 text-xs flex items-center gap-1">
-                    ♥ {prompt.likes_count}
-                  </span>
+                  <span className="text-slate-500 text-xs">♥ {prompt.likes_count}</span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}
