@@ -41,9 +41,14 @@ export default function PromptDetailPage() {
 
       const postData = data ?? SAMPLE_PROMPTS.find((p) => p.id === Number(id)) ?? null;
       setPrompt(postData);
-      setLikesCount(postData?.likes_count ?? 0);
 
       if (data) {
+        const { count: realCount } = await supabase
+          .from("alt_likes")
+          .select("*", { count: "exact", head: true })
+          .eq("prompt_id", id);
+        setLikesCount(realCount ?? postData?.likes_count ?? 0);
+
         const { data: likeData } = await supabase
           .from("alt_likes")
           .select("id")
@@ -68,7 +73,7 @@ export default function PromptDetailPage() {
   const toggleLike = async () => {
     if (!user || !prompt) return;
     const newLiked = !liked;
-    const newCount = likesCount + (newLiked ? 1 : -1);
+    const newCount = Math.max(0, likesCount + (newLiked ? 1 : -1));
     setLiked(newLiked);
     setLikesCount(newCount);
 

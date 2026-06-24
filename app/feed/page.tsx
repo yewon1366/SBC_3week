@@ -26,7 +26,14 @@ export default function FeedPage() {
         .from("alt_prompts")
         .select("*")
         .order("created_at", { ascending: false });
-      setPrompts(data && !error && data.length > 0 ? data : SAMPLE_PROMPTS);
+      const basePrompts = data && !error && data.length > 0 ? data : SAMPLE_PROMPTS;
+
+      const { data: allLikes } = await supabase.from("alt_likes").select("prompt_id");
+      const countMap: Record<number, number> = {};
+      allLikes?.forEach((l: any) => {
+        countMap[l.prompt_id] = (countMap[l.prompt_id] || 0) + 1;
+      });
+      setPrompts(basePrompts.map((p) => ({ ...p, likes_count: countMap[p.id] ?? p.likes_count })));
 
       const { data: likesData } = await supabase
         .from("alt_likes")
@@ -44,7 +51,7 @@ export default function FeedPage() {
     if (!user) return;
 
     const isLiked = likedIds.has(prompt.id);
-    const newCount = prompt.likes_count + (isLiked ? -1 : 1);
+    const newCount = Math.max(0, prompt.likes_count + (isLiked ? -1 : 1));
 
     setLikedIds((prev) => {
       const next = new Set(prev);
