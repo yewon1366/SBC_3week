@@ -5,6 +5,7 @@ export type Prompt = {
   content: string;
   category: string;
   author_nickname: string;
+  author_id?: string;
   likes_count: number;
   created_at: string;
 };

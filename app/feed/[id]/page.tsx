@@ -105,6 +105,13 @@ export default function PromptDetailPage() {
     }
   };
 
+  const deletePost = async () => {
+    if (!prompt || !user) return;
+    if (!confirm("게시물을 삭제할까요?")) return;
+    await supabase.from("alt_prompts").delete().eq("id", prompt.id);
+    router.push("/feed");
+  };
+
   const handleCopy = () => {
     if (!prompt) return;
     navigator.clipboard.writeText(prompt.content);
@@ -166,6 +173,14 @@ export default function PromptDetailPage() {
             >
               {liked ? "♥" : "♡"} {likesCount}
             </button>
+            {prompt.author_id === user?.id && (
+              <button
+                onClick={deletePost}
+                className="text-slate-500 hover:text-red-400 text-sm transition-colors ml-auto"
+              >
+                게시물 삭제
+              </button>
+            )}
           </div>
         </div>
 

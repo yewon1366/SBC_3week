@@ -15,6 +15,8 @@ export default function FeedPage() {
   const [search, setSearch] = useState("");
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [likedIds, setLikedIds] = useState<Set<number>>(new Set());
+  const [editingNickname, setEditingNickname] = useState(false);
+  const [nicknameInput, setNicknameInput] = useState("");
 
   useEffect(() => {
     const init = async () => {
@@ -26,7 +28,12 @@ export default function FeedPage() {
         .from("alt_prompts")
         .select("*")
         .order("created_at", { ascending: false });
-      const basePrompts = data && !error && data.length > 0 ? data : SAMPLE_PROMPTS;
+      const dbPrompts = (data && !error) ? data : [];
+      const dbIds = new Set(dbPrompts.map((p: any) => p.id));
+      const basePrompts = [
+        ...dbPrompts,
+        ...SAMPLE_PROMPTS.filter((p) => !dbIds.has(p.id)),
+      ];
 
       const { data: allLikes, error: likesError } = await supabase.from("alt_likes").select("prompt_id");
       const countMap: Record<number, number> = {};
@@ -49,6 +56,28 @@ export default function FeedPage() {
     };
     init();
   }, [router]);
+
+  const saveNickname = async () => {
+    if (!nicknameInput.trim()) return;
+    const newNickname = nicknameInput.trim();
+    await supabase.from("alt_prompts").update({ author_nickname: newNickname }).eq("author_id", user.id);
+    await supabase.from("alt_comments").update({ author_nickname: newNickname }).eq("author_id", user.id);
+    setPrompts((prev) =>
+      prev.map((p) => (p.author_id === user.id ? { ...p, author_nickname: newNickname } : p))
+    );
+    const { data, error } = await supabase.auth.updateUser({ data: { nickname: newNickname } });
+    if (!error && data.user) setUser(data.user);
+    setEditingNickname(false);
+  };
+
+  const deletePost = async (e: React.MouseEvent, promptId: number) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!confirm("게시물을 삭제할까요?")) return;
+    setPrompts((prev) => prev.filter((p) => p.id !== promptId));
+    const { error } = await supabase.from("alt_prompts").delete().eq("id", promptId);
+    if (error) console.error("삭제 실패:", error.code, error.message);
+  };
 
   const toggleLike = async (e: React.MouseEvent, prompt: Prompt) => {
     e.preventDefault();
@@ -107,9 +136,28 @@ export default function FeedPage() {
             >
               + 게시물 작성
             </Link>
-            <span className="text-slate-400 text-sm hidden sm:block">
-              {user?.user_metadata?.nickname || user?.email}
-            </span>
+            {editingNickname ? (
+              <div className="hidden sm:flex items-center gap-2">
+                <input
+                  type="text"
+                  value={nicknameInput}
+                  onChange={(e) => setNicknameInput(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") saveNickname(); if (e.key === "Escape") setEditingNickname(false); }}
+                  autoFocus
+                  className="bg-slate-800 border border-purple-500 rounded-lg px-2 py-1 text-white text-sm w-28 focus:outline-none"
+                />
+                <button onClick={saveNickname} className="text-purple-400 text-xs hover:text-purple-300">저장</button>
+                <button onClick={() => setEditingNickname(false)} className="text-slate-500 text-xs hover:text-slate-300">취소</button>
+              </div>
+            ) : (
+              <button
+                onClick={() => { setNicknameInput(user?.user_metadata?.nickname || ""); setEditingNickname(true); }}
+                className="hidden sm:flex items-center gap-1 text-slate-400 text-sm hover:text-white transition-colors group"
+              >
+                {user?.user_metadata?.nickname || user?.email}
+                <span className="text-slate-600 text-xs group-hover:text-slate-400">✎</span>
+              </button>
+            )}
             <button
               onClick={async () => { await supabase.auth.signOut(); router.push("/login"); }}
               className="text-slate-400 hover:text-white text-sm transition-colors"
@@ -176,16 +224,26 @@ export default function FeedPage() {
                 </p>
                 <div className="flex items-center justify-between pt-4 border-t border-slate-700">
                   <span className="text-slate-500 text-xs">{prompt.author_nickname}</span>
-                  <button
-                    onClick={(e) => toggleLike(e, prompt)}
-                    className={`flex items-center gap-1 text-sm transition-colors ${
-                      likedIds.has(prompt.id)
-                        ? "text-pink-400"
-                        : "text-slate-500 hover:text-pink-400"
-                    }`}
-                  >
-                    {likedIds.has(prompt.id) ? "♥" : "♡"} {prompt.likes_count}
-                  </button>
+                  <div className="flex items-center gap-3">
+                    {prompt.author_id === user?.id && (
+                      <button
+                        onClick={(e) => deletePost(e, prompt.id)}
+                        className="text-slate-600 hover:text-red-400 text-xs transition-colors"
+                      >
+                        삭제
+                      </button>
+                    )}
+                    <button
+                      onClick={(e) => toggleLike(e, prompt)}
+                      className={`flex items-center gap-1 text-sm transition-colors ${
+                        likedIds.has(prompt.id)
+                          ? "text-pink-400"
+                          : "text-slate-500 hover:text-pink-400"
+                      }`}
+                    >
+                      {likedIds.has(prompt.id) ? "♥" : "♡"} {prompt.likes_count}
+                    </button>
+                  </div>
                 </div>
               </Link>
             ))}
