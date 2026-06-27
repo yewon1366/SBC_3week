@@ -12,7 +12,7 @@ export type Prompt = {
 
 export const SAMPLE_PROMPTS: Prompt[] = [
   {
-    id: 1,
+    id: 10001,
     title: "비즈니스 이메일 작성 도우미",
     description: "상황에 맞는 전문적인 비즈니스 이메일을 빠르게 작성해드립니다.",
     content: `다음 조건에 맞는 비즈니스 이메일을 작성해줘.
@@ -29,7 +29,7 @@ export const SAMPLE_PROMPTS: Prompt[] = [
     created_at: "2025-06-20",
   },
   {
-    id: 2,
+    id: 10002,
     title: "코드 리뷰어",
     description: "버그, 성능 문제, 가독성을 체계적으로 분석하고 개선 방안을 제안해줍니다.",
     content: `아래 코드를 리뷰해줘. 다음 항목을 중심으로 분석해줘.
@@ -46,7 +46,7 @@ export const SAMPLE_PROMPTS: Prompt[] = [
     created_at: "2025-06-19",
   },
   {
-    id: 3,
+    id: 10003,
     title: "블로그 포스트 구조 설계",
     description: "주제를 입력하면 SEO 친화적인 블로그 구조와 소제목을 설계해줍니다.",
     content: `다음 주제로 블로그 포스트 구조를 설계해줘.
@@ -66,7 +66,7 @@ export const SAMPLE_PROMPTS: Prompt[] = [
     created_at: "2025-06-18",
   },
   {
-    id: 4,
+    id: 10004,
     title: "마케팅 카피라이팅",
     description: "제품/서비스 특징을 입력하면 클릭율을 높이는 광고 카피를 생성해줍니다.",
     content: `다음 제품/서비스의 마케팅 카피를 작성해줘.
@@ -87,7 +87,7 @@ export const SAMPLE_PROMPTS: Prompt[] = [
     created_at: "2025-06-17",
   },
   {
-    id: 5,
+    id: 10005,
     title: "단편 소설 시작 도우미",
     description: "장르와 주인공 설정을 넣으면 독자를 끌어당기는 첫 문단을 생성해줍니다.",
     content: `다음 설정으로 단편 소설의 첫 문단을 3가지 버전으로 써줘.
@@ -107,7 +107,7 @@ export const SAMPLE_PROMPTS: Prompt[] = [
     created_at: "2025-06-16",
   },
   {
-    id: 6,
+    id: 10006,
     title: "개념 쉽게 설명하기",
     description: "어려운 개념을 초등학생도 이해할 수 있도록 비유와 예시로 풀어설명해줍니다.",
     content: `다음 개념을 초등학생도 이해할 수 있도록 쉽게 설명해줘.
